@@ -1,6 +1,5 @@
 <script lang="ts">
     import { onMount, onDestroy } from 'svelte';
-    import Quill from 'quill';
     import 'quill/dist/quill.snow.css';
     import { slide } from 'svelte/transition';
 
@@ -53,6 +52,8 @@
 
     onMount(async () => {
         await fetchConfigs();
+
+        const { default: Quill } = await import('quill');
 
         quill = new Quill(editorContainer, {
             theme: 'snow',

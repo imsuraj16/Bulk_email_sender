@@ -33,31 +33,31 @@
         {#if isAuthenticated}
           <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
             <a 
-              href="/dashboard" 
-              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/dashboard') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
+              href="/overview" 
+              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/overview') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
             >
               Dashboard
             </a>
             
             <a 
-              href="/send" 
-              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/send') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
+              href="/compose" 
+              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/compose') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
             >
-              Send Email
+              Compose
             </a>
             
             <a 
-              href="/config" 
-              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/config') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
+              href="/settings" 
+              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/settings') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
             >
-              Config
+              Settings
             </a>
             
              <a 
-              href="/reports" 
-              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/reports') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
+              href="/campaigns" 
+              class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium {activeRoute.startsWith('/campaigns') ? 'border-indigo-500 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}"
             >
-              Reports
+              Campaigns
             </a>
 
             <a 
@@ -111,10 +111,10 @@
     <div class="sm:hidden">
       {#if isAuthenticated}
         <div class="pt-2 pb-3 space-y-1">
-          <a href="/dashboard" class="bg-indigo-50 border-indigo-500 text-indigo-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Dashboard</a>
-          <a href="/send" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Send Email</a>
-          <a href="/config" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Config</a>
-          <a href="/reports" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Reports</a>
+          <a href="/overview" class="bg-indigo-50 border-indigo-500 text-indigo-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Dashboard</a>
+          <a href="/compose" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Compose</a>
+          <a href="/settings" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Settings</a>
+          <a href="/campaigns" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Campaigns</a>
            <a href="/scheduled" class="border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">Scheduled</a>
         </div>
         <div class="pt-4 pb-4 border-t border-gray-200">

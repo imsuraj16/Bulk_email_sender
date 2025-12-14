@@ -14,16 +14,42 @@
     let autoRefresh = false;
     let refreshInterval: any;
 
+    let activeBatchSubject = '';
+
     async function fetchReports() {
         try {
             loading = true;
-            // We fetch existing endpoints
-            const logsRes = await fetch('/report/logs');
-            const logsResult = await logsRes.json();
             
-            if (logsResult.success) {
-                rawLogs = logsResult.logs || [];
-                processCampaigns();
+            // Fetch logs and batch status in parallel
+            const logsResPromise = fetch('/report');
+            const batchResPromise = fetch('/batch-status').catch(() => null); // Silent fail
+
+            const [logsRes, batchRes] = await Promise.all([logsResPromise, batchResPromise]);
+
+            // Handle Batch Status
+            if (batchRes && batchRes.ok) {
+                try {
+                    const batchData = await batchRes.json();
+                    if (batchData.success && batchData.data.isRunning && batchData.data.currentJob) {
+                        activeBatchSubject = batchData.data.currentJob.emailJob.subject;
+                    } else {
+                        activeBatchSubject = '';
+                    }
+                } catch (e) {
+                    console.warn('Error parsing batch status', e);
+                    activeBatchSubject = '';
+                }
+            } else {
+                activeBatchSubject = '';
+            }
+
+            // Handle Logs
+            if (logsRes.ok) {
+                const logsResult = await logsRes.json();
+                if (logsResult.success) {
+                    rawLogs = logsResult.data.logs || [];
+                    processCampaigns();
+                }
             }
         } catch (e) {
             console.error('Error fetching reports', e);
@@ -31,6 +57,7 @@
             loading = false;
         }
     }
+
 
     function processCampaigns() {
         // Group logs by subject to mimic "Campaigns"
@@ -46,25 +73,57 @@
                     sentCount: 0,
                     failedCount: 0,
                     timestamp: log.timestamp,
+                    firstTimestamp: log.timestamp, // Track start time
                     status: 'Pending'
                 };
             }
             groups[subject].recipients++;
-            if (log.status === 'sent') groups[subject].sentCount++;
-            else if (log.status === 'failed') groups[subject].failedCount++;
+            const status = log.status ? log.status.toLowerCase() : '';
+            if (status === 'sent') groups[subject].sentCount++;
+            else if (status === 'failed' || status === 'error') groups[subject].failedCount++;
             
             // Keep latest timestamp
             if (new Date(log.timestamp) > new Date(groups[subject].timestamp)) {
                 groups[subject].timestamp = log.timestamp;
             }
+            // Keep earliest timestamp
+            if (new Date(log.timestamp) < new Date(groups[subject].firstTimestamp)) {
+                groups[subject].firstTimestamp = log.timestamp;
+            }
         });
 
         campaigns = Object.values(groups).map(g => {
             // Determine overall status
-            let status = 'sent'; 
-            if (g.failedCount > 0 && g.sentCount === 0) status = 'failed';
-            else if (g.recipients > g.sentCount + g.failedCount) status = 'processing';
-            else if (g.sentCount > 0) status = 'sent';
+            let status = 'sent';
+            
+            // 1. Reliable: Check if this campaign matches the currently running batch job
+            const isBatchActive = activeBatchSubject && g.name === activeBatchSubject;
+            
+            if (isBatchActive) {
+                status = 'processing';
+            } else {
+                // 2. Adaptive Heuristic: Guess based on recent activity vs average speed
+                const lastActivity = new Date(g.timestamp).getTime();
+                const firstActivity = new Date(g.firstTimestamp).getTime();
+                const timeSinceLast = Date.now() - lastActivity;
+                const duration = lastActivity - firstActivity;
+                const count = g.recipients;
+
+                // Calculate average gap between emails (min 1s to avoid divide by zero issues)
+                const avgGap = count > 1 ? duration / (count - 1) : 0;
+                
+                // Threshold: Wait at least 2.5x the average gap, or minimum 30 seconds
+                // This handles fast bursts (gap~0 -> wait 30s) and slow trickles (gap 60s -> wait 150s)
+                const completionThreshold = Math.max(avgGap * 2.5, 30000);
+
+                if (timeSinceLast < completionThreshold) {
+                    status = 'processing';
+                }
+                else if (g.failedCount > 0 && g.sentCount === 0) status = 'failed';
+                // Fallback for weird states, though usually covered by above
+                else if (g.recipients > g.sentCount + g.failedCount) status = 'processing';
+                else if (g.sentCount > 0) status = 'sent';
+            }
 
             return {
                 ...g,

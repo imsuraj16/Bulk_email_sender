@@ -1,5 +1,6 @@
 <script lang="ts">
   import SmtpConfigs from '$lib/components/dashboard/SmtpConfigs.svelte';
+  import { auth } from '$lib/stores/auth';
   
   let activeTab = 'profile';
   
@@ -44,7 +45,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
               </span>
-              <input id="profile-name" type="text" value="John Doe" class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-green-500" readonly>
+              <input id="profile-name" type="text" value={$auth.user?.name || ''} class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-green-500" readonly>
             </div>
           </div>
 
@@ -56,14 +57,14 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </span>
-              <input id="profile-email" type="email" value="john@example.com" class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-green-500" readonly>
+              <input id="profile-email" type="email" value={$auth.user?.email || ''} class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 pl-10 pr-4 focus:outline-none focus:border-green-500" readonly>
             </div>
           </div>
         </div>
 
         <div class="space-y-2">
           <label for="profile-company" class="block text-gray-400 text-sm">Company (Optional)</label>
-          <input id="profile-company" type="text" value="Acme Inc" class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-green-500" readonly>
+          <input id="profile-company" type="text" value="" class="w-full bg-[#161b22] border border-gray-700 text-white rounded-lg py-3 px-4 focus:outline-none focus:border-green-500" readonly>
         </div>
       </div>
     {:else if activeTab === 'smtp'}

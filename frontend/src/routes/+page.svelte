@@ -6,14 +6,14 @@
   onMount(async () => {
     // Wait for auth check in layout
     if ($auth.isAuthenticated) {
-      goto('/dashboard');
+      goto('/overview');
     } else {
       goto('/login');
     }
   });
 
   $: if ($auth.isAuthenticated) {
-      goto('/dashboard');
+      goto('/overview');
   }
 </script>
 
